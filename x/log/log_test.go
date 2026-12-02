@@ -26,8 +26,8 @@ func TestInfoLogger(t *testing.T) {
 		t.Errorf("missing message")
 	}
 
-	if !strings.Contains(out, c.RequestID.String()) {
-		t.Errorf("missing requestID, got: %v", out)
+	if want := "[INFO][" + c.RequestID.String() + "][" + c.Principal.TenantID.String() + "][super@user.com]"; !strings.Contains(out, want) {
+		t.Errorf("want prefix %s, got: %v", want, out)
 	}
 }
 
@@ -87,9 +87,13 @@ func TestLoggerHandlesNilContext(t *testing.T) {
 			t.Fatalf("logger should never panic, got: %v", r)
 		}
 	}()
-	_ = fakes.CaptureLogs(func() {
-		log.Info(context.Background(), "ok")
+	var nilCtx context.Context
+	out := fakes.CaptureLogs(func() {
+		log.Info(nilCtx, "ok")
 	})
+	if !strings.Contains(out, "][00000000-0000-0000-0000-000000000000][unknown][") {
+		t.Errorf("want a nil tenant and an unknown subject, got: %s", out)
+	}
 }
 
 func TestStackErrorCallerDepth(t *testing.T) {
@@ -99,7 +103,7 @@ func TestStackErrorCallerDepth(t *testing.T) {
 		log.StackError(ctx, "depth test")
 	})
 	t.Log("Captured log output:\n" + out)
-	file := "[log_test.go:99]" // line above where we call the StackError method
+	file := "[log_test.go:103]" // line of the StackError call above
 	if !strings.Contains(out, file) {
 		t.Errorf("expected log output to contain caller info with file name, got: %s", out)
 	}

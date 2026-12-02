@@ -10,16 +10,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/grasp-labs/ds-go-echo-middleware/v3/middleware/claims"
-	"github.com/grasp-labs/ds-go-echo-middleware/v3/middleware/requestctx"
+	"github.com/grasp-labs/ds-go-echo-middleware/v4/middleware/requestctx"
 )
-
-// defaultContext is used when user context is missing.
-// Prevents nil dereference and provides default traceability fields.
-var defaultContext = &claims.Context{
-	Rsc: "00000000-0000-0000-0000-000000000000:unknown",
-	Sub: "unknown",
-}
 
 // Logger is the interfaces.Logger implementation handed to the shared
 // middleware chain.
@@ -78,6 +70,9 @@ func logAt(level string, ctx context.Context, skip int, withStack bool, format s
 	if skip < 0 {
 		skip = 0
 	}
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	// Frames: 0 = logAt, 1 = the exported wrapper, 2 = the code being logged.
 	caller := "unknown"
 	if _, file, line, ok := runtime.Caller(2 + skip); ok {
@@ -103,15 +98,12 @@ func buildLogPrefix(level, caller string, ctx context.Context) string {
 		requestID = uuid.New()
 	}
 
-	userCtx := requestctx.GetUserContext(ctx)
-	if userCtx == nil {
-		userCtx = defaultContext
+	// Without a principal (before authentication, or on public routes) the
+	// tenant is nil and the subject "unknown".
+	p, ok := requestctx.GetPrincipal(ctx)
+	if !ok {
+		p.ID = "unknown"
 	}
 
-	tenantID, err := userCtx.GetTenantId()
-	if err != nil {
-		tenantID = uuid.Nil
-	}
-
-	return fmt.Sprintf("[%s][%s][%s][%s][%s]", level, requestID, tenantID, userCtx.Sub, caller)
+	return fmt.Sprintf("[%s][%s][%s][%s][%s]", level, requestID, p.TenantID, p.ID, caller)
 }
