@@ -1,4 +1,4 @@
-module github.com/grasp-labs/ds-go-kit
+module github.com/grasp-labs/ds-go-kit/v2
 
 go 1.27.3
 

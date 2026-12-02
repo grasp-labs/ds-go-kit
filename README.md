@@ -13,12 +13,15 @@ A shared, reusable Go library across all your Go services.
 
 - DS Go Echo Middleware [Github](https://github.com/grasp-labs/ds-go-echo-middleware/tree/main)
 
+v2 reads the request ID and principal that `ds-go-echo-middleware/v4` sets.
+Services still on middleware v3 stay on ds-go-kit v1.
+
 ## ✨ x/log/
 
 ## ✔ Beautiful imports
 
 ```bash
-import "github.com/grasp-labs/ds-go-kit/x/log"
+import "github.com/grasp-labs/ds-go-kit/v2/x/log"
 ```
 
 ## ✔ Beautiful usage
@@ -32,7 +35,7 @@ log.Error(ctx, "failed: %v", err)
 
 - request ID
 - tenant ID
-- subject/user
+- principal ID (user email, app client ID or agent ID)
 - file:line
 - full stack trace on error
 

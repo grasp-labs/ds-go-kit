@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/grasp-labs/ds-go-kit/internal/fakes"
-	"github.com/grasp-labs/ds-go-kit/x/log"
+	"github.com/grasp-labs/ds-go-kit/v2/internal/fakes"
+	"github.com/grasp-labs/ds-go-kit/v2/x/log"
 
 	"github.com/google/uuid"
 )

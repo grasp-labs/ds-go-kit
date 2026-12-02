@@ -7,7 +7,7 @@ Log is a minimal context aware log wrapper to be used in any service, that produ
 ### Import
 
 ```bash
-import "github.com/grasp-labs/ds-go-kit/x/log"
+import "github.com/grasp-labs/ds-go-kit/v2/x/log"
 ```
 
 ### usage
@@ -48,12 +48,12 @@ created by testing.(*T).Run in goroutine 1
 
 - request ID
 - tenant ID
-- subject/user
+- principal ID (user email, app client ID or agent ID)
 - file:line
 - full stack trace on error
 
 ```go
-log.Warning(ctx, err)
+log.Warning(ctx, "invalid JSON in request body: %v", err)
 ```
 
 ```text
